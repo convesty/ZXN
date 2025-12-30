@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You | 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Quicksand:wght@400;600&display=swap');
+
+  body, html {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #000; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Quicksand', sans-serif; touch-action: none;
+  }
+
+  /* فضاء النجوم المتحركة */
+  #space-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+
+  /* الشهب الزنجارية */
+  .meteor {
+    position: absolute; width: 2px; height: 130px;
+    background: linear-gradient(to top, #800020, transparent);
+    z-index: 2; filter: drop-shadow(0 0 8px #800020);
+    pointer-events: none; opacity: 0;
+    animation: meteorMove 4s linear infinite;
+  }
+  @keyframes meteorMove {
+    0% { transform: translate(250px, -150px) rotate(-45deg); opacity: 0; }
+    15% { opacity: 1; }
+    45% { transform: translate(-450px, 550px) rotate(-45deg); opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif; color: #ffd700; font-size: 28px;
+    letter-spacing: 8px; position: absolute; top: 40px; z-index: 10;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+  }
+
+  /* المتاهة */
+  #maze-container {
+    position: relative; width: 320px; height: 320px;
+    background: rgba(10, 0, 10, 0.7); border: 1.5px solid rgba(128, 0, 32, 0.4);
+    border-radius: 20px; backdrop-filter: blur(12px); z-index: 5;
+  }
+
+  .wall {
+    position: absolute; background: linear-gradient(45deg, #800020, #4a0012);
+    box-shadow: 0 0 15px #800020; border-radius: 8px;
+  }
+
+  #star {
+    position: absolute; width: 30px; height: 30px; background: #ffd700;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    filter: drop-shadow(0 0 12px gold); z-index: 20; transition: all 0.2s ease-out;
+  }
+
+  /* بريق النجمة */
+  .glitter {
+    position: absolute; width: 6px; height: 6px; background: gold;
+    border-radius: 50%; pointer-events: none; z-index: 18;
+    box-shadow: 0 0 10px gold;
+    animation: glitterFade 0.8s forwards;
+  }
+  @keyframes glitterFade {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.1); }
+  }
+
+  #moon {
+    position: absolute; width: 36px; height: 36px; background: #fff;
+    border-radius: 50%; box-shadow: 0 0 25px #fff; z-index: 15;
+  }
+
+  /* شاشة الرسالة والموسيقى */
+  #final-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: black; display: none; flex-direction: column; 
+    align-items: center; justify-content: center; z-index: 9999;
+  }
+
+  .message-box {
+    max-width: 85%; width: 420px; padding: 35px; text-align: center;
+    color: #f1f5f9; font-size: 20px; line-height: 1.8;
+    animation: stardustFade 4s ease-in-out forwards;
+  }
+
+  @keyframes stardustFade {
+    0% { opacity: 0; filter: blur(20px); transform: translateY(10px); }
+    100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+  }
+
+  .controls { position: absolute; bottom: 50px; display: grid; grid-template-columns: repeat(3, 80px); gap: 15px; z-index: 30; }
+  .btn {
+    width: 80px; height: 65px; background: rgba(128,0,32,0.25);
+    border: 1px solid rgba(128,0,32,0.5); border-radius: 18px; color: gold; font-size: 26px;
+    outline: none;
+  }
+</style>
+</head>
+<body>
+
+<audio id="finishMusic" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="space-canvas"></canvas>
+<div id="meteor-field" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:2; pointer-events:none;"></div>
+
+<h1>FOR YOU</h1>
+
+<div id="maze-container">
+  <div id="star"></div>
+  <div id="moon"></div>
+</div>
+
+<div class="controls">
+  <div style="grid-column: 2"><button class="btn" onclick="move(0, -40)">↑</button></div>
+  <button class="btn" onclick="move(-40, 0)">←</button>
+  <button class="btn" onclick="move(0, 40)">↓</button>
+  <button class="btn" onclick="move(40, 0)">→</button>
+</div>
+
+<div id="final-screen">
+  <div class="message-box">
+    𝑰 𝒘𝒂𝒏𝒕𝒆𝒅 𝒕𝒐 𝒘𝒆𝒍𝒄𝒐𝒎𝒆 2026 𝒘𝒊𝒕𝒉 𝒕𝒉𝒊𝒔 𝒎𝒆𝒔𝒔𝒂𝒈𝒆, 𝒕𝒐 𝒕𝒉𝒂𝒏𝒌 𝒚𝒐𝒖 𝒇𝒐𝒓 𝒂𝒍𝒍 𝒕𝒉𝒆 𝒃𝒆𝒂𝒖𝒕𝒊𝒇𝒖𝒍 𝒎𝒐𝒎𝒆𝒏𝒕𝒔 𝒘𝒆’𝒗𝒆 𝒔𝒉𝒂𝒓𝒆𝒅.<br><br>
+    𝑰 𝒌𝒏𝒐𝒘 2025 𝒘𝒂𝒔 𝒇𝒖𝒍𝒍 𝒐𝒇 𝒄𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆𝒔 𝒂𝒏𝒅 𝒘𝒂𝒔𝒏’𝒕 𝒂𝒍𝒘𝒂𝒚𝒔 𝒌𝒊𝒏𝒅 𝒕𝒐 𝒚𝒐𝒖; 𝒊𝒕 𝒎𝒊𝒈𝒉𝒕 𝒉𝒂𝒗𝒆 𝒕𝒂𝒌𝒆𝒏 𝒂 𝒍𝒐𝒕 𝒐𝒇 𝒚𝒐𝒖𝒓 𝒆𝒏𝒆𝒓𝒈𝒚 𝒂𝒏𝒅 𝒑𝒂𝒕𝒊𝒆𝒏𝒄𝒆. 𝑻𝒉𝒂𝒕’𝒔 𝒘𝒉𝒚 𝑰 𝒘𝒂𝒏𝒕𝒆𝒅 𝒖𝒔 𝒕𝒐 𝒐𝒑𝒆𝒏 𝒕𝒉𝒆 2026 𝒄𝒉𝒂𝒑𝒕𝒆𝒓 𝒘𝒊𝒕𝒉 𝒂 𝒅𝒊𝒇𝒇𝒆𝒓𝒆𝒏𝒕 𝒌𝒊𝒏𝒅 𝒐𝒇 𝒎𝒆𝒎𝒐𝒓𝒚.<br><br>
+    𝑰 𝒘𝒊𝒔𝒉 𝒚𝒐𝒖 𝒂 𝒉𝒂𝒑𝒚 𝒚𝒆𝒂𝒓—𝒐𝒏𝒆 𝒕𝒉𝒂𝒕 𝒎𝒂𝒌𝒆𝒔 𝒖𝒑 𝒇𝒐𝒓 𝒆𝒗𝒆𝒓𝒚𝒕𝒉𝒊𝒏𝒈 𝒚𝒐𝒖’𝒗𝒆 𝒃𝒆𝒆𝒏 𝒕𝒉𝒓𝒐𝒖𝒈𝒉. 𝑨 𝒚𝒆𝒂𝒓 𝒂𝒔 𝒌𝒊𝒏𝒅 𝒂𝒔 𝒚𝒐𝒖𝒓 𝒔𝒐𝒖𝒍, 𝑺𝒂𝒎𝒊𝒂. 🌷🤍
+    <br>
+    <button onclick="location.reload()" style="margin-top:40px; background:none; border:1px solid gold; color:gold; padding:12px 25px; border-radius:25px; font-family:'Quicksand';">Play Again</button>
+  </div>
+</div>
+
+<script>
+  // كود الفضاء والنجوم
+  const canvas = document.getElementById('space-canvas');
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+  let stars = [];
+  function initStars() { stars = []; for(let i=0; i<350; i++) stars.push({ x: Math.random()*w-w/2, y: Math.random()*h-h/2, z: Math.random()*w }); }
+  function drawStars() {
+    ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h); ctx.translate(w/2, h/2);
+    stars.forEach(s => { s.z -= 4.5; if(s.z <= 0) s.z = w; let px = s.x*(w/s.z), py = s.y*(h/s.z), size = (1-s.z/w)*2.8; ctx.fillStyle = `rgba(255,255,255,${1-s.z/w})`; ctx.beginPath(); ctx.arc(px, py, size, 0, Math.PI*2); ctx.fill(); });
+    ctx.translate(-w/2, -h/2); requestAnimationFrame(drawStars);
+  }
+  initStars(); drawStars();
+  function spawnMeteor() { const f = document.getElementById('meteor-field'), m = document.createElement('div'); m.className = 'meteor'; m.style.left = Math.random()*w+'px'; f.appendChild(m); setTimeout(()=>m.remove(),4000); }
+  setInterval(spawnMeteor, 4000);
+
+  // كود المتاهة
+  let starX = 10, starY = 10;
+  const tX = 275, tY = 275;
+  const walls = [{x:0, y:50, w:230, h:15}, {x:90, y:150, w:230, h:15}, {x:0, y:250, w:230, h:15}];
+  const starEl = document.getElementById('star'), moonEl = document.getElementById('moon');
+  walls.forEach(w => { const d = document.createElement('div'); d.className='wall'; d.style.left=w.x+'px'; d.style.top=w.y+'px'; d.style.width=w.w+'px'; d.style.height=w.h+'px'; document.getElementById('maze-container').appendChild(d); });
+
+  function move(dx, dy) {
+    let nx = starX + dx, ny = starY + dy;
+    if(nx < 0 || nx > 290 || ny < 0 || ny > 290 || walls.some(w => nx < w.x + w.w && nx + 30 > w.x && ny < w.y + w.h && ny + 30 > w.y)) return;
+
+    // أثر البريق
+    const g = document.createElement('div'); g.className = 'glitter';
+    g.style.left = (starX + 12) + 'px'; g.style.top = (starY + 12) + 'px';
+    document.getElementById('maze-container').appendChild(g);
+    setTimeout(() => g.remove(), 800);
+
+    starX = nx; starY = ny;
+    starEl.style.left = starX + 'px'; starEl.style.top = starY + 'px';
+
+    if(Math.abs(starX - tX) < 25 && Math.abs(starY - tY) < 25) {
+      showFinalMessage();
+    }
+  }
+
+  function showFinalMessage() {
+    const audio = document.getElementById('finishMusic');
+    document.getElementById('final-screen').style.display = 'flex';
+    
+    // تشغيل الموسيقى مع Fade-in
+    audio.volume = 0;
+    audio.play().catch(() => console.log("Interactivity required for audio"));
+    
+    let vol = 0;
+    const fade = setInterval(() => {
+      if (vol < 0.5) {
+        vol += 0.02;
+        audio.volume = vol;
+      } else {
+        clearInterval(fade);
+      }
+    }, 150);
+  }
+
+  starEl.style.left=starX+'px'; starEl.style.top=starY+'px';
+  moonEl.style.left=tX+'px'; moonEl.style.top=tY+'px';
+</script>
+</body>
+</html>
